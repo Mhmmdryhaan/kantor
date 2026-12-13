@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kantor cozawrld</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--malam:#1d2547;--lantai:#c98f55;--garis:#b57c45;--meja:#6b3f2a;--kertas:#fff6e6;--oranye:#f28c28}
+*{box-sizing:border-box}
+body{margin:0;background:var(--malam);color:var(--kertas);font:500 16px 'Baloo 2',system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:16px}
+h1{font-size:2rem;margin:0 0 8px;font-weight:800}
+.ruang{background:var(--lantai) repeating-linear-gradient(0deg,transparent 0 31px,var(--garis) 31px 32px);border:10px solid #8a96c4;border-radius:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:56px 8px 16px}
+.pos{border:0;background:none;color:inherit;font:inherit;cursor:pointer;position:relative;height:150px;padding:0}
+.pos:disabled{cursor:wait}
+.orang{position:absolute;left:50%;top:14px;width:44px;margin-left:-22px}
+.orang i{display:block;margin:auto;width:30px;height:30px;border-radius:50%;background:#c98a62;border-top:11px solid #221c1c}
+.orang b{display:block;height:40px;border-radius:14px 14px 4px 4px;background:var(--baju)}
+.meja{position:absolute;left:8%;right:8%;top:70px;height:40px;background:var(--meja);border-bottom:8px solid #45281b;border-radius:6px}
+.meja:after{content:"";position:absolute;left:50%;margin-left:-17px;top:-14px;width:34px;height:24px;background:#2b2b35;border-radius:4px}
+.nama{position:absolute;bottom:0;left:0;right:0;font-weight:800;color:#2a1a10}
+.balon{position:absolute;bottom:calc(100% - 14px);left:0;right:0;background:var(--kertas);color:#2a1a10;border-radius:10px;font-size:.8rem;line-height:1.2;padding:4px;display:none;z-index:1}
+.balon:not(:empty){display:block}
+.kerja .orang{animation:ketik .5s infinite alternate}
+.kerja .meja:after{background:#6fd3ff}
+@keyframes ketik{to{transform:translateY(4px)}}
+@media(prefers-reduced-motion:reduce){.kerja .orang{animation:none}}
+.kucing{align-self:end;justify-self:center;font-size:56px;padding-bottom:12px}
+input,.kirim{font:inherit;width:100%;padding:10px;border-radius:10px;border:0;margin-top:8px}
+.kirim{background:var(--oranye);color:#1d1208;font-weight:800}
+details{margin-top:12px}
+#hasil{background:var(--kertas);color:#2a1a10;border-radius:12px;padding:12px;margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+</style></head><body><main>
+<h1>Kantor cozawrld</h1>
+<div class="ruang" id="ruang"><div class="kucing" role="img" aria-label="Kopi si kucing">🐈</div></div>
+<div id="hasil" aria-live="polite">Isi kunci di bawah, lalu ketuk karyawan untuk memberi tugas.</div>
+<input id="kunci" type="password" placeholder="AGENT_KEY (password buatanmu)" autocomplete="off">
+<details><summary>Alamat agent</summary>
+<input id="url" value="https://xbzswpwsajsxrxuxxfjb.supabase.co/functions/v1/quick-worker"></details>
+<form id="eval" hidden>
+<p>Statistik video untuk Evaluator</p>
+<input name="ide_id" type="number" placeholder="Nomor ide" required>
+<input name="tayangan" type="number" placeholder="Tayangan" required>
+<input name="rata_detik" type="number" step="any" placeholder="Rata-rata detik ditonton" required>
+<input name="persen_3_detik" type="number" step="any" placeholder="Persen bertahan 3 detik" required>
+<input name="komentar" type="number" placeholder="Komentar" required>
+<input name="pengikut_baru" type="number" placeholder="Pengikut baru" required>
+<button class="kirim">Kirim ke Evaluator</button></form>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const tim=[["Periset","ide","#3f8f6b","Cari 10 ide"],["Penulis","skrip","#c4527a","Tulis skrip"],["Jadwal","kalender","#3f6fc4","Atur tanggal"],["Pengecek",null,"#8a5bbd","Siaga"],["Evaluator","evaluasi","#d0662f","Nilai video"]];
+const pos={};
+for(const [nama,tugas,warna,label] of tim){
+  const b=document.createElement("button");
+  b.className="pos";b.style.setProperty("--baju",warna);
+  b.innerHTML=`<span class="balon"></span><span class="orang"><i></i><b></b></span><span class="meja"></span><span class="nama">${nama}</span>`;
+  b.setAttribute("aria-label",nama+": "+label);
+  b.onclick=()=>{
+    if(!tugas)return tulis("Pengecek bekerja otomatis setiap Penulis membuat skrip.");
+    if(tugas==="evaluasi"){$("eval").hidden=false;$("eval").scrollIntoView();return}
+    jalan(nama,{tugas});
+  };
+  pos[nama]=b;$("ruang").append(b);
+}
+const tulis=t=>$("hasil").textContent=t;
+const balon=(n,t)=>pos[n].querySelector(".balon").textContent=t;
+function sibuk(nama,ya){
+  for(const n in pos)pos[n].disabled=ya;
+  const ikut=nama==="Penulis"?["Penulis","Pengecek"]:[nama];
+  for(const n of ikut){pos[n].classList.toggle("kerja",ya);balon(n,ya?(n==="Pengecek"?"Menunggu draf…":"Lagi dikerjakan…"):"")}
+}
+function ringkas(tugas,h){
+  if(tugas==="skrip")return `Skrip "${h.ide}" jadi.\n${h.catatan.length?"Belum lolos: "+h.catatan.join("; "):"Lolos pengecekan."}\n\n`+h.klip.map(k=>`${k.nomor}. ${k.narasi}`).join("\n");
+  if(tugas==="ide")return "Ide baru:\n"+h.map(i=>`• ${i.judul}: ${i.wujud}`).join("\n");
+  if(tugas==="kalender")return h.length?h.map(j=>`${j.tanggal_tayang}  ${j.judul}`).join("\n"):"Semua ide sudah punya tanggal.";
+  return "Saran:\n"+h.saran;
+}
+async function jalan(nama,isi){
+  const kunci=$("kunci").value.trim();
+  if(!kunci){tulis("Isi AGENT_KEY dulu.");$("kunci").focus();return}
+  sibuk(nama,true);tulis(nama+" sedang bekerja. Bisa sampai 2 menit.");
+  let pesan="Beres!";
+  try{
+    const r=await fetch($("url").value.trim(),{method:"POST",headers:{"Content-Type":"application/json","x-agent-key":kunci},body:JSON.stringify(isi)});
+    const j=await r.json();
+    if(!j.ok)throw new Error(j.error||j.message||"status "+r.status);
+    tulis(ringkas(isi.tugas,j.hasil));
+  }catch(e){
+    pesan="Gagal";
+    tulis("Gagal: "+e.message+(e.message==="Failed to fetch"?"\nPastikan index.ts versi baru sudah di-Deploy dan alamat agent benar.":""));
+  }
+  sibuk(nama,false);balon(nama,pesan);
+}
+$("eval").onsubmit=e=>{
+  e.preventDefault();
+  const d={tugas:"evaluasi"};
+  for(const [k,v] of new FormData(e.target))d[k]=Number(v);
+  jalan("Evaluator",d);
+};
+</script></body></html>
